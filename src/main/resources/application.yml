@@ -1,0 +1,50 @@
+spring:
+  application:
+    name: optout-batch
+  datasource:
+    url: jdbc:h2:mem:optout;MODE=MySQL;DATABASE_TO_LOWER=TRUE
+    username: sa
+    password:
+  sql:
+    init:
+      mode: always
+  batch:
+    job:
+      # 기동 시 모든 Job 이 자동 실행되지 않도록 끈다. 실행은 스케줄러·관리 API 로만 한다.
+      enabled: false
+    jdbc:
+      initialize-schema: always
+
+server:
+  port: 8083
+
+app:
+  scheduling:
+    enabled: true
+  demo-data:
+    enabled: true
+  batch:
+    zone: Asia/Seoul
+    service-codes: LAW,LABOR,CPA
+    chunk-size: 100
+    skip-limit: 50
+    retention-days: 365
+    deidentify-dry-run: true
+    opt-out-cron: "0 30 6 * * *"
+    deidentify-cron: "0 0 4 * * *"
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+---
+spring:
+  config:
+    activate:
+      on-profile: docker
+  datasource:
+    url: jdbc:mysql://${DB_HOST:localhost}:3306/${DB_NAME:optout}?serverTimezone=Asia/Seoul&characterEncoding=UTF-8&rewriteBatchedStatements=true
+    username: ${DB_USER:app}
+    password: ${DB_PASSWORD:app}
